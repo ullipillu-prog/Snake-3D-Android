@@ -105,11 +105,13 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
-    }
+public void onAdFailedToLoad(LoadAdError error) {
+    runOnUiThread(() -> {
+        rewardedAd = null;
+        Toast.makeText(
+            MainActivity.this,
+            "Ad Error: " + error.getMessage(),
+            Toast.LENGTH_LONG
+        ).show();
+    });
 }
