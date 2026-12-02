@@ -369,5 +369,31 @@ $('sv').oninput=e=>{S.sv=e.target.value/100;setVol();save()};
 $('sv').onchange=()=>sfx('coin');
 addEventListener('pointerdown',ac);addEventListener('keydown',ac);
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+ const gemAdBtn = document.createElement('button');
+gemAdBtn.textContent = '🎥 Watch Ad +30 💎';
+
+gemAdBtn.style.cssText =
+  'position:absolute;top:58px;left:14px;z-index:30;' +
+  'padding:10px 16px;border:0;border-radius:12px;' +
+  'background:#f2c14e;color:#111;font-weight:800;';
+
+$('lobby').appendChild(gemAdBtn);
+
+gemAdBtn.onclick = () => {
+  if (window.AndroidAds) {
+    AndroidAds.showRewardedAd();
+  } else {
+    toast('Ad available nahi hai');
+  }
+};
+
+window.onNativeRewardEarned = (amount) => {
+  if (amount === 30) {
+    S.gems += 30;
+    save();
+    ui();
+    toast('30 Gems mil gaye! 💎');
+  }
+};
 ui();
 </script></body></html>
