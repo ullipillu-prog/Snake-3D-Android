@@ -1,3 +1,4 @@
+
 package com.snake.game;
 
 import android.app.Activity;
@@ -68,7 +69,6 @@ public class MainActivity extends Activity {
 
                         String details =
                             "Code: " + error.getCode() +
-                            "\nDomain: " + error.getDomain() +
                             "\nMessage: " + error.getMessage();
 
                         new android.app.AlertDialog.Builder(MainActivity.this)
@@ -83,6 +83,7 @@ public class MainActivity extends Activity {
     }
 
     private class AdBridge {
+
         @JavascriptInterface
         public void showRewardedAd() {
             runOnUiThread(() -> {
@@ -116,21 +117,4 @@ public class MainActivity extends Activity {
             });
         }
     }
-
-    
-@Override
-public void onAdFailedToLoad(LoadAdError error) {
-    runOnUiThread(() -> {
-        rewardedAd = null;
-
-        String details =
-            "Code: " + error.getCode() +
-            "\nMessage: " + error.getMessage();
-
-        new android.app.AlertDialog.Builder(MainActivity.this)
-            .setTitle("Ad Loading Error")
-            .setMessage(details)
-            .setPositiveButton("OK", null)
-            .show();
-    });
 }
