@@ -25,7 +25,7 @@ public class MainActivity extends Activity {
         "ca-app-pub-3940256099942544~3347511713";
 
     private static final String AD_UNIT_ID =
-        "/21775744923/example/rewarded";
+        "ca-app-pub-3940256099942544/5224354917";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
