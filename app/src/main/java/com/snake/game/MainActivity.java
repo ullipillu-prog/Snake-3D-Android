@@ -38,12 +38,8 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
 
-        webView.addJavascriptInterface(
-            new AdBridge(), "AndroidAds"
-        );
-
+        webView.addJavascriptInterface(new AdBridge(), "AndroidAds");
         webView.setWebViewClient(new WebViewClient());
-
         webView.loadUrl("file:///android_asset/index.html");
 
         new Thread(() -> {
@@ -59,6 +55,7 @@ public class MainActivity extends Activity {
         RewardedAd.load(
             new AdRequest.Builder(AD_UNIT_ID).build(),
             new AdLoadCallback<RewardedAd>() {
+
                 @Override
                 public void onAdLoaded(RewardedAd ad) {
                     runOnUiThread(() -> rewardedAd = ad);
@@ -66,22 +63,32 @@ public class MainActivity extends Activity {
 
                 @Override
                 public void onAdFailedToLoad(LoadAdError error) {
-                    runOnUiThread(() -> rewardedAd = null);
+                    runOnUiThread(() -> {
+                        rewardedAd = null;
+                        Toast.makeText(
+                            MainActivity.this,
+                            "Ad Error: " + error.getMessage(),
+                            Toast.LENGTH_LONG
+                        ).show();
+                    });
                 }
             }
         );
     }
 
     private class AdBridge {
+
         @JavascriptInterface
         public void showRewardedAd() {
             runOnUiThread(() -> {
+
                 if (rewardedAd == null || adShowing) {
                     Toast.makeText(
                         MainActivity.this,
                         "Ad abhi ready nahi hai",
                         Toast.LENGTH_SHORT
                     ).show();
+
                     loadRewardedAd();
                     return;
                 }
@@ -93,10 +100,12 @@ public class MainActivity extends Activity {
                 ad.show(MainActivity.this, rewardItem -> {
                     runOnUiThread(() -> {
                         adShowing = false;
+
                         webView.evaluateJavascript(
                             "window.onNativeRewardEarned && window.onNativeRewardEarned(30);",
                             null
                         );
+
                         loadRewardedAd();
                     });
                 });
@@ -105,13 +114,11 @@ public class MainActivity extends Activity {
     }
 
     @Override
-public void onAdFailedToLoad(LoadAdError error) {
-    runOnUiThread(() -> {
-        rewardedAd = null;
-        Toast.makeText(
-            MainActivity.this,
-            "Ad Error: " + error.getMessage(),
-            Toast.LENGTH_LONG
-        ).show();
-    });
+    public void onBackPressed() {
+        if (webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
 }
