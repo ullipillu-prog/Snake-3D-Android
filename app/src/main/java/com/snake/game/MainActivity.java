@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private RewardedAd rewardedAd;
     private boolean adShowing = false;
+    private boolean adsInitialized = false;
 
     private static final String APP_ID =
         "ca-app-pub-3940256099942544~3347511713";
@@ -47,7 +48,10 @@ public class MainActivity extends Activity {
             MobileAds.initialize(
                 this,
                 new InitializationConfig.Builder(APP_ID).build(),
-                status -> runOnUiThread(this::loadRewardedAd)
+                status -> runOnUiThread(() -> {
+                    adsInitialized = true;
+                    loadRewardedAd();
+                })
             );
         }).start();
     }
@@ -67,17 +71,41 @@ public class MainActivity extends Activity {
                     runOnUiThread(() -> {
                         rewardedAd = null;
 
-                          String details = error.toString();
-
                         new android.app.AlertDialog.Builder(MainActivity.this)
                             .setTitle("Ad Loading Error")
-                            .setMessage(details)
+                            .setMessage(error.toString())
+                            .setNeutralButton("Ad Inspector", (dialog, which) -> {
+                                openAdInspector();
+                            })
                             .setPositiveButton("OK", null)
                             .show();
                     });
                 }
             }
         );
+    }
+
+    private void openAdInspector() {
+        if (!adsInitialized) {
+            Toast.makeText(
+                this,
+                "SDK abhi ready nahi hai",
+                Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        MobileAds.openAdInspector(error -> {
+            runOnUiThread(() -> {
+                if (error != null) {
+                    Toast.makeText(
+                        MainActivity.this,
+                        "Inspector Error: " + error,
+                        Toast.LENGTH_LONG
+                    ).show();
+                }
+            });
+        });
     }
 
     private class AdBridge {
@@ -113,6 +141,15 @@ public class MainActivity extends Activity {
                     });
                 });
             });
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
         }
     }
 }
