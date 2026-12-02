@@ -117,12 +117,20 @@ public class MainActivity extends Activity {
         }
     }
 
-    @Override
-    public void onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
-    }
+    
+@Override
+public void onAdFailedToLoad(LoadAdError error) {
+    runOnUiThread(() -> {
+        rewardedAd = null;
+
+        String details =
+            "Code: " + error.getCode() +
+            "\nMessage: " + error.getMessage();
+
+        new android.app.AlertDialog.Builder(MainActivity.this)
+            .setTitle("Ad Loading Error")
+            .setMessage(details)
+            .setPositiveButton("OK", null)
+            .show();
+    });
 }
