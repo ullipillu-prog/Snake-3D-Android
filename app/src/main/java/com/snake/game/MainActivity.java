@@ -67,9 +67,7 @@ public class MainActivity extends Activity {
                     runOnUiThread(() -> {
                         rewardedAd = null;
 
-                        String details =
-                            "Code: " + error.getCode() +
-                            "\nMessage: " + error.getMessage();
+                          String details = error.toString();
 
                         new android.app.AlertDialog.Builder(MainActivity.this)
                             .setTitle("Ad Loading Error")
