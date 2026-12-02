@@ -1,4 +1,3 @@
-
 package com.snake.game;
 
 import android.app.Activity;
