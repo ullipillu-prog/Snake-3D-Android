@@ -1,3 +1,4 @@
+
 package com.snake.game;
 
 import android.app.Activity;
@@ -65,11 +66,17 @@ public class MainActivity extends Activity {
                 public void onAdFailedToLoad(LoadAdError error) {
                     runOnUiThread(() -> {
                         rewardedAd = null;
-                        Toast.makeText(
-                            MainActivity.this,
-                            "Ad Error: " + error.getMessage(),
-                            Toast.LENGTH_LONG
-                        ).show();
+
+                        String details =
+                            "Code: " + error.getCode() +
+                            "\nDomain: " + error.getDomain() +
+                            "\nMessage: " + error.getMessage();
+
+                        new android.app.AlertDialog.Builder(MainActivity.this)
+                            .setTitle("Ad Loading Error")
+                            .setMessage(details)
+                            .setPositiveButton("OK", null)
+                            .show();
                     });
                 }
             }
@@ -77,11 +84,9 @@ public class MainActivity extends Activity {
     }
 
     private class AdBridge {
-
         @JavascriptInterface
         public void showRewardedAd() {
             runOnUiThread(() -> {
-
                 if (rewardedAd == null || adShowing) {
                     Toast.makeText(
                         MainActivity.this,
@@ -112,20 +117,13 @@ public class MainActivity extends Activity {
             });
         }
     }
-@Override
-public void onAdFailedToLoad(LoadAdError error) {
-    runOnUiThread(() -> {
-        rewardedAd = null;
 
-        String details =
-            "Code: " + error.getCode() +
-            "\nDomain: " + error.getDomain() +
-            "\nMessage: " + error.getMessage();
-
-        new android.app.AlertDialog.Builder(MainActivity.this)
-            .setTitle("Ad Loading Error")
-            .setMessage(details)
-            .setPositiveButton("OK", null)
-            .show();
-    });
+    @Override
+    public void onBackPressed() {
+        if (webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
 }
