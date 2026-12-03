@@ -1,6 +1,7 @@
 package com.snake.game;
 
 import android.app.Activity;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -21,6 +22,9 @@ public class MainActivity extends Activity {
     private RewardedAd rewardedAd;
     private boolean adShowing = false;
     private boolean isLoadingAd = false;
+
+    // 15 minute ka time (milliseconds mein: 15 * 60 * 1000)
+    private static final long COOLDOWN_TIME_MS = 15 * 60 * 1000L;
 
     // Google Official Test Rewarded Ad ID
     private static final String AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917";
@@ -45,6 +49,23 @@ public class MainActivity extends Activity {
         });
     }
 
+    // Kitna samay bacha hai check karne ke liye
+    private long getRemainingCooldownMs() {
+        SharedPreferences prefs = getSharedPreferences("SnakeAdPrefs", MODE_PRIVATE);
+        long lastAdTime = prefs.getLong("last_ad_watched_time", 0);
+        long elapsed = System.currentTimeMillis() - lastAdTime;
+        if (elapsed < COOLDOWN_TIME_MS) {
+            return COOLDOWN_TIME_MS - elapsed;
+        }
+        return 0;
+    }
+
+    // Ad dekhne ke baad samay save karne ke liye
+    private void saveAdWatchedTime() {
+        SharedPreferences prefs = getSharedPreferences("SnakeAdPrefs", MODE_PRIVATE);
+        prefs.edit().putLong("last_ad_watched_time", System.currentTimeMillis()).apply();
+    }
+
     private void loadRewardedAd() {
         if (isLoadingAd || rewardedAd != null) {
             return;
@@ -57,21 +78,13 @@ public class MainActivity extends Activity {
             public void onAdLoaded(RewardedAd ad) {
                 isLoadingAd = false;
                 rewardedAd = ad;
-                Toast.makeText(MainActivity.this, "Test Ad Ready!", Toast.LENGTH_SHORT).show();
             }
 
             @Override
             public void onAdFailedToLoad(LoadAdError error) {
                 isLoadingAd = false;
                 rewardedAd = null;
-                String details = "CODE: " + error.getCode() + "\nMESSAGE: " + error.getMessage();
-                Log.e("ADMOB_DEBUG", details);
-
-                new android.app.AlertDialog.Builder(MainActivity.this)
-                    .setTitle("Ad Loading Error")
-                    .setMessage(details)
-                    .setPositiveButton("OK", null)
-                    .show();
+                Log.e("ADMOB_DEBUG", "CODE: " + error.getCode() + " MESSAGE: " + error.getMessage());
             }
         });
     }
@@ -80,8 +93,25 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void showRewardedAd() {
             runOnUiThread(() -> {
+                // 1. Pehle 15 minute ka timer check karein
+                long remainingMs = getRemainingCooldownMs();
+                if (remainingMs > 0) {
+                    long totalSeconds = remainingMs / 1000;
+                    long minutes = totalSeconds / 60;
+                    long seconds = totalSeconds % 60;
+                    String timeLeft = String.format("%02d:%02d", minutes, seconds);
+
+                    Toast.makeText(
+                        MainActivity.this,
+                        "Agla Ad " + timeLeft + " minute baad milega!",
+                        Toast.LENGTH_LONG
+                    ).show();
+                    return;
+                }
+
+                // 2. Check karein ki Ad ready hai ya nahi
                 if (rewardedAd == null || adShowing) {
-                    Toast.makeText(MainActivity.this, "Ad abhi load ho raha hai, thoda ruk kar dabayein", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "Ad abhi load ho raha hai, 2 second baad dabayein", Toast.LENGTH_SHORT).show();
                     if (!isLoadingAd) {
                         loadRewardedAd();
                     }
@@ -94,6 +124,11 @@ public class MainActivity extends Activity {
 
                 ad.show(MainActivity.this, rewardItem -> {
                     adShowing = false;
+                    
+                    // 15 minute ka timer start/save karein
+                    saveAdWatchedTime();
+
+                    // +30 Diamond dein
                     webView.evaluateJavascript(
                         "window.onNativeRewardEarned && window.onNativeRewardEarned(30);",
                         null
