@@ -1,5 +1,5 @@
 name: Build Play Store AAB
-
+<manifest xmlns:android="http://android.com">
 on:
   push:
     branches: [ "main" ]
