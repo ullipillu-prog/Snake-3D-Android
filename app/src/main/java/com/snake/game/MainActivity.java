@@ -9,22 +9,19 @@ import android.webkit.JavascriptInterface;
 import android.widget.Toast;
 import android.util.Log;
 
-import com.google.android.libraries.ads.mobile.sdk.MobileAds;
-import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig;
-import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
-import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
-import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
-import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.rewarded.RewardedAd;
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
 public class MainActivity extends Activity {
 
     private WebView webView;
     private RewardedAd rewardedAd;
     private boolean adShowing = false;
-    private boolean adsInitialized = false;
 
-    // Google Official Test IDs
-    private static final String APP_ID = "ca-app-pub-3940256099942544~3347511713";
+    // Google Official Test Rewarded Ad ID
     private static final String AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917";
 
     @Override
@@ -42,47 +39,33 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient());
         webView.loadUrl("file:///android_asset/index.html");
 
-        new Thread(() -> {
-            MobileAds.initialize(
-                this,
-                new InitializationConfig.Builder(APP_ID).build(),
-                status -> runOnUiThread(() -> {
-                    adsInitialized = true;
-                    loadRewardedAd();
-                })
-            );
-        }).start();
+        MobileAds.initialize(this, initializationStatus -> {
+            runOnUiThread(this::loadRewardedAd);
+        });
     }
 
     private void loadRewardedAd() {
-        RewardedAd.load(
-            new AdRequest.Builder(AD_UNIT_ID).build(),
-            new AdLoadCallback<RewardedAd>() {
-
-                @Override
-                public void onAdLoaded(RewardedAd ad) {
-                    runOnUiThread(() -> {
-                        rewardedAd = ad;
-                        Toast.makeText(MainActivity.this, "Test Ad Ready!", Toast.LENGTH_SHORT).show();
-                    });
-                }
-
-                @Override
-                public void onAdFailedToLoad(LoadAdError error) {
-                    runOnUiThread(() -> {
-                        rewardedAd = null;
-                        String details = "CODE: " + error.getCode() + "\nMESSAGE: " + error.getMessage();
-                        Log.e("ADMOB_DEBUG", details);
-
-                        new android.app.AlertDialog.Builder(MainActivity.this)
-                            .setTitle("Ad Loading Error")
-                            .setMessage(details)
-                            .setPositiveButton("OK", null)
-                            .show();
-                    });
-                }
+        AdRequest adRequest = new AdRequest.Builder().build();
+        RewardedAd.load(this, AD_UNIT_ID, adRequest, new RewardedAdLoadCallback() {
+            @Override
+            public void onAdLoaded(RewardedAd ad) {
+                rewardedAd = ad;
+                Toast.makeText(MainActivity.this, "Test Ad Ready!", Toast.LENGTH_SHORT).show();
             }
-        );
+
+            @Override
+            public void onAdFailedToLoad(LoadAdError error) {
+                rewardedAd = null;
+                String details = "CODE: " + error.getCode() + "\nMESSAGE: " + error.getMessage();
+                Log.e("ADMOB_DEBUG", details);
+
+                new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setTitle("Ad Loading Error")
+                    .setMessage(details)
+                    .setPositiveButton("OK", null)
+                    .show();
+            }
+        });
     }
 
     private class AdBridge {
@@ -100,14 +83,12 @@ public class MainActivity extends Activity {
                 adShowing = true;
 
                 ad.show(MainActivity.this, rewardItem -> {
-                    runOnUiThread(() -> {
-                        adShowing = false;
-                        webView.evaluateJavascript(
-                            "window.onNativeRewardEarned && window.onNativeRewardEarned(30);",
-                            null
-                        );
-                        loadRewardedAd();
-                    });
+                    adShowing = false;
+                    webView.evaluateJavascript(
+                        "window.onNativeRewardEarned && window.onNativeRewardEarned(30);",
+                        null
+                    );
+                    loadRewardedAd();
                 });
             });
         }
