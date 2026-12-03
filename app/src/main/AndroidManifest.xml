@@ -1,30 +1,40 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://android.com">
+name: Build Play Store AAB
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
 
-    <application
-        android:allowBackup="true"
-        android:icon="@drawable/ic_launcher"
-        android:label="Snake 3D"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:hardwareAccelerated="true">
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-2051685504581383~6770664035" />
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-        <activity
-            android:name=".MainActivity"
-            android:screenOrientation="landscape"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-    </application>
-</manifest>
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Generate Release Keystore
+        run: |
+          keytool -genkey -v -keystore app/snake-release-key.jks -alias snake_key -keyalg RSA -keysize 2048 -validity 10000 -storepass SnakeGame2026Pass -keypass SnakeGame2026Pass -dname "CN=Snake3D, OU=Game, O=SnakeStudio, L=Ludhiana, S=Punjab, C=IN"
+
+      - name: Build Signed AAB
+        run: gradle bundleRelease
+
+      - name: Save Play Store AAB and Keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: Snake-3D-PlayStore-Files
+          path: |
+            app/build/outputs/bundle/release/app-release.aab
+            app/snake-release-key.jks
