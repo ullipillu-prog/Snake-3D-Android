@@ -23,11 +23,11 @@ public class MainActivity extends Activity {
     private boolean adShowing = false;
     private boolean isLoadingAd = false;
 
-    // 15 minute ka time (milliseconds mein: 15 * 60 * 1000)
+    // 15 minute ka time (milliseconds mein)
     private static final long COOLDOWN_TIME_MS = 15 * 60 * 1000L;
 
-    // Google Official Test Rewarded Ad ID
-    private static final String AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917";
+    // Aapki Asli Rewarded Ad Unit ID
+    private static final String AD_UNIT_ID = "ca-app-pub-2051685504581383/4493031230";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,7 +49,6 @@ public class MainActivity extends Activity {
         });
     }
 
-    // Kitna samay bacha hai check karne ke liye
     private long getRemainingCooldownMs() {
         SharedPreferences prefs = getSharedPreferences("SnakeAdPrefs", MODE_PRIVATE);
         long lastAdTime = prefs.getLong("last_ad_watched_time", 0);
@@ -60,7 +59,6 @@ public class MainActivity extends Activity {
         return 0;
     }
 
-    // Ad dekhne ke baad samay save karne ke liye
     private void saveAdWatchedTime() {
         SharedPreferences prefs = getSharedPreferences("SnakeAdPrefs", MODE_PRIVATE);
         prefs.edit().putLong("last_ad_watched_time", System.currentTimeMillis()).apply();
@@ -93,7 +91,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void showRewardedAd() {
             runOnUiThread(() -> {
-                // 1. Pehle 15 minute ka timer check karein
                 long remainingMs = getRemainingCooldownMs();
                 if (remainingMs > 0) {
                     long totalSeconds = remainingMs / 1000;
@@ -109,9 +106,8 @@ public class MainActivity extends Activity {
                     return;
                 }
 
-                // 2. Check karein ki Ad ready hai ya nahi
                 if (rewardedAd == null || adShowing) {
-                    Toast.makeText(MainActivity.this, "Ad abhi load ho raha hai, 2 second baad dabayein", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "Ad abhi load ho raha hai, thoda ruk kar dabayein", Toast.LENGTH_SHORT).show();
                     if (!isLoadingAd) {
                         loadRewardedAd();
                     }
@@ -124,11 +120,8 @@ public class MainActivity extends Activity {
 
                 ad.show(MainActivity.this, rewardItem -> {
                     adShowing = false;
-                    
-                    // 15 minute ka timer start/save karein
                     saveAdWatchedTime();
 
-                    // +30 Diamond dein
                     webView.evaluateJavascript(
                         "window.onNativeRewardEarned && window.onNativeRewardEarned(30);",
                         null
