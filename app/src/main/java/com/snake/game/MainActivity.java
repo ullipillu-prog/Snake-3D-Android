@@ -114,7 +114,8 @@ new android.app.AlertDialog.Builder(MainActivity.this)
                 if (error != null) {
                     Toast.makeText(
                         MainActivity.this,
-                        "Inspector Error: " + error,
+                        "Inspector Error CODE: " + error.getCode()
+    + "\nMESSAGE: " + error.getMessage(),
                         Toast.LENGTH_LONG
                     ).show();
                 }
