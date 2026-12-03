@@ -71,12 +71,25 @@ public class MainActivity extends Activity {
                     runOnUiThread(() -> {
                         rewardedAd = null;
 
-                        new android.app.AlertDialog.Builder(MainActivity.this)
-                            .setTitle("Ad Loading Error")
-                            .setMessage(error.toString())
-                            .setNeutralButton("Ad Inspector", (dialog, which) -> {
-                                openAdInspector();
-                            })
+String responseInfo = error.getResponseInfo() == null
+    ? "null"
+    : error.getResponseInfo().toString();
+
+String details =
+    "CODE: " + error.getCode() +
+    "\nMESSAGE: " + error.getMessage() +
+    "\nRESPONSE INFO: " + responseInfo +
+    "\nDEVICE: " + Build.MANUFACTURER + " " + Build.MODEL +
+    "\nANDROID: " + Build.VERSION.RELEASE;
+
+Log.e("ADMOB_DEBUG", details);
+
+new android.app.AlertDialog.Builder(MainActivity.this)
+    .setTitle("Ad Loading Error")
+    .setMessage(details)
+    .setNeutralButton("Ad Inspector", (dialog, which) -> {
+        openAdInspector();
+    })
                             .setPositiveButton("OK", null)
                             .show();
                     });
