@@ -8,16 +8,12 @@ import android.webkit.WebSettings;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
 import android.util.Log;
-import android.os.Build;
-import java.util.Arrays;
-import java.util.List;
 
 import com.google.android.libraries.ads.mobile.sdk.MobileAds;
 import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig;
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
-import com.google.android.libraries.ads.mobile.sdk.common.RequestConfiguration;
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd;
 
 public class MainActivity extends Activity {
@@ -46,14 +42,6 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient());
         webView.loadUrl("file:///android_asset/index.html");
 
-        // 1. Pehle Test Configuration set karein
-        List<String> testDeviceIds = Arrays.asList("33BE2250B43518CCDA7DE426D04EE231"); // Logcat se apni ID yahan daal sakte hain
-        RequestConfiguration configuration = new RequestConfiguration.Builder()
-                .setTestDeviceIds(testDeviceIds)
-                .build();
-        MobileAds.setRequestConfiguration(configuration);
-
-        // 2. SDK Initialize karein
         new Thread(() -> {
             MobileAds.initialize(
                 this,
@@ -75,7 +63,7 @@ public class MainActivity extends Activity {
                 public void onAdLoaded(RewardedAd ad) {
                     runOnUiThread(() -> {
                         rewardedAd = ad;
-                        Log.d("ADMOB_DEBUG", "Test Ad Successfully Loaded!");
+                        Toast.makeText(MainActivity.this, "Test Ad Ready!", Toast.LENGTH_SHORT).show();
                     });
                 }
 
@@ -89,7 +77,6 @@ public class MainActivity extends Activity {
                         new android.app.AlertDialog.Builder(MainActivity.this)
                             .setTitle("Ad Loading Error")
                             .setMessage(details)
-                            .setNeutralButton("Ad Inspector", (dialog, which) -> openAdInspector())
                             .setPositiveButton("OK", null)
                             .show();
                     });
@@ -98,31 +85,12 @@ public class MainActivity extends Activity {
         );
     }
 
-    private void openAdInspector() {
-        if (!adsInitialized) {
-            Toast.makeText(this, "SDK abhi ready nahi hai", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        MobileAds.openAdInspector(error -> {
-            runOnUiThread(() -> {
-                if (error != null) {
-                    Toast.makeText(
-                        MainActivity.this,
-                        "Inspector Error: " + error.getMessage(),
-                        Toast.LENGTH_LONG
-                    ).show();
-                }
-            });
-        });
-    }
-
     private class AdBridge {
         @JavascriptInterface
         public void showRewardedAd() {
             runOnUiThread(() -> {
                 if (rewardedAd == null || adShowing) {
-                    Toast.makeText(MainActivity.this, "Ad abhi load ho raha hai, 2 second baad dabayein", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "Ad load ho raha hai, 2 second baad dabayein", Toast.LENGTH_SHORT).show();
                     loadRewardedAd();
                     return;
                 }
