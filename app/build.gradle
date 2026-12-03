@@ -16,5 +16,6 @@ android {
 }
 
 dependencies {
-    implementation 'com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0'
+    implementation 'com.google.android.gms:play-services-ads:23.6.0'
+
 }
