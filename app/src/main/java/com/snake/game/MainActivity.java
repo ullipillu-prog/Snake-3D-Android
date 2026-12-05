@@ -26,8 +26,8 @@ public class MainActivity extends Activity {
     // 15 minute ka time (milliseconds mein)
     private static final long COOLDOWN_TIME_MS = 15 * 60 * 1000L;
 
-    // Aapki Asli Rewarded Ad Unit ID
-    private static final String AD_UNIT_ID = "ca-app-pub-2051685504581383/4493031230";
+    // Bade Bhai ki Asli Rewarded Ad Unit ID
+    private static final String AD_UNIT_ID = "ca-app-pub-3240008814171091/1913424760";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
