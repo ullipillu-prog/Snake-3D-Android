@@ -1,4 +1,4 @@
-name: Build Play Store AAB and APK
+name: Build Final Play Store AAB
 
 on:
   push:
@@ -28,16 +28,13 @@ jobs:
         run: |
           keytool -genkey -v -keystore app/snake-release-key.jks -alias snake_key -keyalg RSA -keysize 2048 -validity 10000 -storepass SnakeGame2026Pass -keypass SnakeGame2026Pass -dname "CN=Snake3D, OU=Game, O=SnakeStudio, L=Ludhiana, S=Punjab, C=IN"
 
-      - name: Build Signed AAB and Debug APK
-        run: |
-          gradle bundleRelease
-          gradle assembleDebug
+      - name: Build Signed AAB
+        run: gradle bundleRelease
 
-      - name: Save Play Store AAB and APK
+      - name: Save Final Play Store AAB
         uses: actions/upload-artifact@v4
         with:
-          name: Snake-3D-PlayStore-Files
+          name: Snake-3D-Final-PlayStore
           path: |
             app/build/outputs/bundle/release/app-release.aab
-            app/build/outputs/apk/debug/app-debug.apk
             app/snake-release-key.jks
