@@ -247,8 +247,6 @@ function drawBottle(p,b){const u=p[2],bob=Math.sin(t*3+b.x)*.12*u;c.save();c.tra
   c.font=`${Math.max(8,.6*u)}px system-ui`;c.textAlign='center';c.fillStyle='#fff';c.fillText(BI[b.ty],0,.45*u);c.restore()}
 const mkFood=(x,z,pts)=>({x,z,pts:pts||50,ty:Math.floor(Math.random()*10),rot:Math.random()*6.28});
 function spawnFar(){let q;do{q=rp()}while(Math.hypot(q.x-me.x,q.z-me.z)<30);return q}
-const q=spawnFar();Object.assign(s,mk(s.n,SNAKES[Math.floor(Math.random()*SNAKES.length)],q.x,q.z,0));if(Math.random()<.25)big(s,40+Math.random()*60)}
-const wrap=x=>{x%=6.2832;return x>3.1416?x-6.2832:x<-3.1416?x+6.2832:x};
 let canRevive=true,hasMystery=false,revTmr=null,sLen=10,sScr=0;
 function newGame(){
   clearInterval(revTmr);canRevive=true;
