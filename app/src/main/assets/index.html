@@ -273,7 +273,8 @@ function reviveNow(){
   ctrl=null;boostOn=false;st='play';$('hud').style.display='block';sfx('power');toast('🐍 50% Size & Score Revive!');
 }
 function die(s){s.alive=0;s.rs=3;if(s.p)sfx('die');else if(me&&me.alive&&Math.hypot(s.x-me.x,s.z-me.z)<40)sfx('kill');for(let i=0;i<s.body.length;i+=2)foods.push(mkFood(s.body[i].x+Math.random()-.5,s.body[i].z+Math.random()-.5,100+Math.floor(Math.random()*101)));
-  if(s.p){sLen=s.len;sScr=s.score;boostOn=false;if(canRevive){st='revive';$('hud').style.display='none';$('revive').style.display='flex';let sc=10;$('revCount').textContent=sc;clearInterval(revTmr);revTmr=setInterval(()=>{if(st!=='revive')return;sc--;$('revCount').textContent=sc;if(sc<=0)endGame()},1000)}else endGame()}}
+  if(s.p){sLen=s.len;sScr=s.score;boostOn=false;if(canRevive){st='revive';$('hud').style.display='none';$('revive').style.display='flex';let sc=10;$('revCount').textContent=sc;clearInterval(revTmr);revTmr=setInterval(()=>{if(st!=='revive')return;sc--;$('revCount').textContent=sc;if(sc<=0)endGame()},1000)}else endGame()}}function respawn(s){const q=spawnFar();Object.assign(s,mk(s.n,SNAKES[Math.floor(Math.random()*SNAKES.length)],q.x,q.z,0));if(Math.random()<.25)big(s,40+Math.random()*60)}
+const wrap=x=>{x%=6.2832;return x>3.1416?x-6.2832:x<-3.1416?x+6.2832:x};
 const dang=(s,x,z)=>snakes.some(o=>o!==s&&o.alive&&o.body.some((q,i)=>i%2==0&&(q.x-x)**2+(q.z-z)**2<9));
 function ai(s,dt){
   s.tm-=dt;
