@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Snake 3D</title>
 <style>
@@ -48,7 +48,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
  <div id="revive" style="position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.8);z-index:14">
  <div style="background:#183228;border:2px solid #f2c14e;border-radius:18px;padding:20px 24px;text-align:center;width:min(380px,90vw)">
   <h2 style="margin:0;color:#f2c14e">Save Your Snake! 🐍</h2>
-  <p style="margin:6px 0 0;font-size:.9rem;color:#cde4d6">50% Size &amp; 50% Score ke saath wapas khelein!</p>
+  <p style="margin:6px 0 0;font-size:.9rem;color:#cde4d6">Continue playing with 50% Size &amp; 50% Score!</p>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0">
    <button id="revAdBtn" style="flex:1;border:0;border-radius:14px;padding:14px 10px;background:#f2c14e;color:#111;font-weight:900;font-size:1rem">📺 Watch Ad<br><small>50% Revive</small></button>
    <div id="revCount" style="width:60px;height:60px;border-radius:50%;border:4px solid #ff4d6d;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;color:#ff4d6d;background:#0d1b14">10</div>
@@ -56,16 +56,16 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
   <button id="revSkip" style="border:0;background:transparent;color:#9fc2ae;font-size:.9rem;text-decoration:underline">No thanks, Game Over</button>
  </div>
  </div>
-<div id="over"><h2>Game Over</h2><p id="op"></p><button id="again">Play again</button><button id="home">Lobby</button></div>
-<div id="rot">📱↻<br>Phone ko landscape me<br>ghumao</div>
+<div id="over"><h2>Game Over</h2><p id="op"></p><button id="again">Play Again</button><button id="home">Lobby</button></div>
+<div id="rot">📱↻<br>Rotate your device<br>to landscape</div>
 <div id="set"><div class="pn"><h3>⚙️ Settings</h3><label>🎵 Music <input type="range" id="mv" min="0" max="100"></label><label>🔊 Sound effects <input type="range" id="sv" min="0" max="100"></label><button id="sx">Close</button></div></div>
 <div id="toast"></div>
 <script>
-/* ===== SETTINGS (testing ke liye; gems system baad me banega) ===== */
+/* ===== SETTINGS (for testing; gems system will be added later) ===== */
 const START_COINS=0, START_GEMS=0;
 
 /* ===== SNAKE LIST: 15 normal (coins) + 15 hyper (gems 100-1000) =====
-   Update me naya snake: SNAKES.push({name:"X",hyper:0 ya 1,hue:0-360,cost:500}) */
+   Add new snake in update: SNAKES.push({name:"X",hyper:0 or 1,hue:0-360,cost:500}) */
 const NCOST=[0,100,200,300,450,600,800,1000,1250,1500,1800,2100,2500,3000,3500];
 const ICON={dragon:'🐉',eagle:'🦅',owl:'🦉',phoenix:'🔥',cobra:'🐍'};
 const SNAKES=[];
@@ -75,7 +75,7 @@ const SNAKES=[];
  .forEach(([n,pt,k,hue,sa,tier],i)=>SNAKES.push({name:n,hyper:0,k,pt,hue,sa,tier,cost:NCOST[i]}));
 [["Thunder","dragon"],["Inferno","dragon"],["Plasma","cobra"],["Blaze","phoenix"],["Venom X","cobra"],["Nova","eagle"],["Phantom","owl"],["Titan","dragon"],["Storm","eagle"],["Dragon King","dragon"],["Quantum","owl"],["Eclipse","cobra"],["Cyclone","eagle"],["Havoc","dragon"],["Omega","phoenix"]]
  .forEach(([n,k],i)=>SNAKES.push({name:n,hyper:1,k,pt:k=='dragon'?'spk':k=='cobra'?'bnd':'fth',hue:k=='phoenix'?20+i*2:(i*24+10)%360,cost:Math.round((100+i*900/14)/10)*10}));
-const AINAMES=["Rahul","Aman","Priya","Vikram","Sneha","Arjun","Rohit","Neha","Karan","Pooja","Dev","Ishaan","Ankit","Riya","Sahil","Simran","Mohit","Kavya","Yash","Tanvi","Harsh","Nisha","Varun","Aditi"];
+const AINAMES=["Alex","Liam","Emma","Rahul","Sophia","Lucas","Priya","Noah","Mia","Arjun","Chloe","Ethan","Zoe","Vikram","Maya","Leo","Riya","Kai","Aria","Dev","Elena","Max","Neha","Sam"];
 
 const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d');
 let W,H,F;
@@ -87,7 +87,7 @@ S=S||{coins:START_COINS,gems:START_GEMS,own:[SNAKES[0].name],sel:0};
 const save=()=>{try{localStorage.snk3d2=JSON.stringify(S)}catch(e){}};
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1600)};
 
-/* ===== SOUND (sab code se bana, koi file nahi chahiye) ===== */
+/* ===== SOUND (procedurally generated, no external audio files needed) ===== */
 S.mv=S.mv==null?.5:S.mv;S.sv=S.sv==null?.8:S.sv;
 let AC,mg,sg,bsg,NB,lb=0,ef=0,mus={step:0,next:0};
 function setVol(){if(mg){mg.gain.value=S.mv*.5;sg.gain.value=S.sv}}
@@ -129,8 +129,7 @@ function music(){
 const R=150;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const trees=[];for(let i=0;i<45;i++)trees.push({x:(rnd()*2-1)*(R-6),z:(rnd()*2-1)*(R-6),s:.8+rnd()*.7});
 const rp=()=>({x:(Math.random()*2-1)*(R-8),z:(Math.random()*2-1)*(R-8)});
-
-/* ===== TOP-DOWN CAMERA (WormsZone jaisa) ===== */
+/* ===== TOP-DOWN CAMERA (WormsZone style) ===== */
 let cam={};
 function setCam(px,pz,k,cx,cy){cam={px,pz,k,cx,cy}}
 function P(x,y,z){const sx=cam.cx+(x-cam.px)*cam.k,sy=cam.cy+(z-cam.pz)*cam.k;if(sx<-90||sx>W+90||sy<-90||sy>H+90)return null;return[sx,sy,cam.k,40-y*10]}
@@ -149,7 +148,6 @@ function bg(){
   for(let z=Math.ceil(Math.max(za,-R)/8)*8;z<=Math.min(zb,R);z+=8){const sy=cam.cy+(z-cam.pz)*k;c.moveTo(Math.max(0,x0),sy);c.lineTo(Math.min(W,x1),sy)}
   c.stroke();c.strokeStyle='#ff4d4d';c.lineWidth=5;c.strokeRect(x0,y0,x1-x0,y1-y0);
 }
-
 /* ===== SNAKES ===== */
 const rad=s=>.7+Math.min(s.len,130)*.008;
 function mk(n,d,x,z,p){const a=Math.random()*6.28,s={n,d,h:d.hue,hy:d.hyper,x,z,a,len:10,score:0,pw:{speed:0,shield:0,food:0},body:[],p,alive:1,tm:0,ta:a,rs:0,boost:0,ag:.4+Math.random()*.6,sg:Math.random()<.5?1:-1,enc:0};
@@ -220,7 +218,6 @@ function addSnake(s,name){
     c.save();c.translate(hp[0],hp[1]);c.rotate(s.a);head(d.k,u,s.h,s.hy,t,d.sa);c.restore();
     if(name&&tp){c.font=`bold ${Math.max(10,Math.min(16,tp[2]*.7))}px system-ui`;c.textAlign='center';c.lineWidth=3;c.strokeStyle='#000';c.strokeText(s.n,tp[0],tp[1]);c.fillStyle='#fff';c.fillText(s.n,tp[0],tp[1])}})
 }
-
 /* ===== GAME STATE ===== */
 let st='lobby',snakes=[],foods=[],coins=[],bottles=[],me,runCoins=0,t=0,ctrl=null,boostOn=false,keys={},camA=0,lbT=0;
 const BT=['speed','shield','food'],BC={speed:'#29c7ff',shield:'#ffd23f',food:'#ff4da6'},BI={speed:'⚡',shield:'🛡',food:'🍖'};
@@ -274,7 +271,8 @@ function reviveNow(){
   ctrl=null;boostOn=false;st='play';$('hud').style.display='block';sfx('power');toast('🐍 50% Size & Score Revive!');
 }
 function die(s){s.alive=0;s.rs=3;if(s.p)sfx('die');else if(me&&me.alive&&Math.hypot(s.x-me.x,s.z-me.z)<40)sfx('kill');for(let i=0;i<s.body.length;i+=2)foods.push(mkFood(s.body[i].x+Math.random()-.5,s.body[i].z+Math.random()-.5,100+Math.floor(Math.random()*101)));
-  if(s.p){sLen=s.len;sScr=s.score;boostOn=false;if(canRevive){st='revive';$('hud').style.display='none';$('revive').style.display='flex';let sc=10;$('revCount').textContent=sc;clearInterval(revTmr);revTmr=setInterval(()=>{if(st!=='revive')return;sc--;$('revCount').textContent=sc;if(sc<=0)endGame()},1000)}else endGame()}}function respawn(s){const q=spawnFar();Object.assign(s,mk(s.n,SNAKES[Math.floor(Math.random()*SNAKES.length)],q.x,q.z,0));if(Math.random()<.25)big(s,40+Math.random()*60)}
+  if(s.p){sLen=s.len;sScr=s.score;boostOn=false;if(canRevive){st='revive';$('hud').style.display='none';$('revive').style.display='flex';let sc=10;$('revCount').textContent=sc;clearInterval(revTmr);revTmr=setInterval(()=>{if(st!=='revive')return;sc--;$('revCount').textContent=sc;if(sc<=0)endGame()},1000)}else endGame()}}
+function respawn(s){const q=spawnFar();Object.assign(s,mk(s.n,SNAKES[Math.floor(Math.random()*SNAKES.length)],q.x,q.z,0));if(Math.random()<.25)big(s,40+Math.random()*60)}
 const wrap=x=>{x%=6.2832;return x>3.1416?x-6.2832:x<-3.1416?x+6.2832:x};
 const dang=(s,x,z)=>snakes.some(o=>o!==s&&o.alive&&o.body.some((q,i)=>i%2==0&&(q.x-x)**2+(q.z-z)**2<9));
 function ai(s,dt){
@@ -310,7 +308,6 @@ function upd(dt){
       let g=ctrl;const kx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),ky=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
       if(kx||ky)g=Math.atan2(ky,kx);
       if(g!==null)s.a+=Math.max(-5*dt,Math.min(5*dt,wrap(g-s.a)))}
-
     else ai(s,dt);
     for(const k in s.pw)s.pw[k]=Math.max(0,s.pw[k]-dt);
     const v=(s.hy?11:9)*(s.boost?(s.hy?2.1:1.8):1)*(s.pw.speed>0?1.5:1);
@@ -331,7 +328,6 @@ function upd(dt){
 }
 function drawPlay(dt){
   setCam(me.x,me.z,Math.min(W,H)/(18+Math.min(me.len,150)*.08),W/2,H/2);
-
   bg();
   for(const f of foods){const p=P(f.x,.4,f.z);add(p,()=>drawFood(f,p))}
   for(const q of coins){const p=P(q.x,.45,q.z);add(p,()=>{const r=.6*p[2];c.fillStyle='#ffd23f';c.strokeStyle='#b8860b';c.lineWidth=2;c.beginPath();c.ellipse(p[0],p[1],Math.max(1,r*Math.abs(Math.cos(t*3+q.x))),r,0,0,7);c.fill();c.stroke()})}
@@ -366,13 +362,13 @@ function ui(){
     return `<div class="card${s.hyper?' hy':''}${i==S.sel?' sel':''}" data-i="${i}"><i style="background:linear-gradient(90deg,hsl(${s.hue} 70% 35%),hsl(${s.hue} 80% 60%))"></i><b>${ICON[s.k]||'🐍'} ${s.name}</b><small>${o?'Owned':(s.hyper?'💎 ':'🪙 ')+s.cost}${s.hyper?' ⚡':''}</small></div>`}).join('');
 }
 $('list').onclick=e=>{const k=e.target.closest('.card');if(k){sfx('click');S.sel=+k.dataset.i;save();ui()}};
-$('maps').onclick=()=>{sfx('click');toast('Abhi 1 map hai. Aur maps update me aayenge!')};
+$('maps').onclick=()=>{sfx('click');toast('Only 1 map available right now. More maps coming soon!')};
 $('start').onclick=()=>{
   const d=SNAKES[S.sel];
   if(S.own.includes(d.name)){sfx('start');return newGame()}
   const k=d.hyper?'gems':'coins';
-  if(S[k]<d.cost){sfx('err');return toast(d.hyper?'Gems kam hain 💎':'Coins kam hain 🪙')}
-  S[k]-=d.cost;S.own.push(d.name);save();ui();sfx('buy');toast(d.name+' unlock ho gaya!');
+  if(S[k]<d.cost){sfx('err');return toast(d.hyper?'Not enough Gems 💎':'Not enough Coins 🪙')}
+  S[k]-=d.cost;S.own.push(d.name);save();ui();sfx('buy');toast(d.name+' unlocked!');
 };
 $('again').onclick=()=>{sfx('start');newGame()};
 $('home').onclick=()=>{sfx('click');st='lobby';$('over').style.display='none';$('hud').style.display='none';$('lobby').style.display='flex';ui()};
@@ -396,7 +392,7 @@ $('sv').oninput=e=>{S.sv=e.target.value/100;setVol();save()};
 $('sv').onchange=()=>sfx('coin');
 addEventListener('pointerdown',ac);addEventListener('keydown',ac);
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
- const gemAdBtn=document.createElement('button');
+const gemAdBtn=document.createElement('button');
 gemAdBtn.textContent='🎥 Watch Ad +10 💎';
 gemAdBtn.style.cssText='position:absolute;top:52px;left:14px;z-index:30;padding:8px 14px;border:0;border-radius:12px;background:#f2c14e;color:#111;font-weight:800;';
 $('lobby').appendChild(gemAdBtn);
@@ -427,8 +423,8 @@ gemAdBtn.onclick=()=>{
 
 window.onNativeAdReward=(type)=>{
   if(type==='revive')reviveNow();
-  else if(type==='mystery'){hasMystery=false;mysBtn.style.display='none';const p=[15,20,30],w=p[Math.floor(Math.random()*p.length)];S.gems+=w;save();ui();sfx('power');toast('🎁 Mystery Box se '+w+' Gems mile! 💎')}
-  else{S.gems+=10;save();ui();sfx('power');toast('10 Gems mil gaye! 💎')}
+  else if(type==='mystery'){hasMystery=false;mysBtn.style.display='none';const p=[15,20,30],w=p[Math.floor(Math.random()*p.length)];S.gems+=w;save();ui();sfx('power');toast('🎁 Mystery Box: Won '+w+' Gems! 💎')}
+  else{S.gems+=10;save();ui();sfx('power');toast('+10 Gems earned! 💎')}
 };
 ui();
 </script></body></html>
