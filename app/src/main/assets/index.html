@@ -45,6 +45,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
  <div id="btns"><button id="maps">🗺 Maps</button><button id="start">START</button></div>
 </div>
 <div id="hud"><div id="sc"></div><div id="pw"></div><button id="hg">⚙️</button><div id="lb"></div><button id="bst">BOOST</button></div>
+ <div id="revive" style="position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.8);z-index:14">
+ <div style="background:#183228;border:2px solid #f2c14e;border-radius:18px;padding:20px 24px;text-align:center;width:min(380px,90vw)">
+  <h2 style="margin:0;color:#f2c14e">Save Your Snake! 🐍</h2>
+  <p style="margin:6px 0 0;font-size:.9rem;color:#cde4d6">50% Size &amp; 50% Score ke saath wapas khelein!</p>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0">
+   <button id="revAdBtn" style="flex:1;border:0;border-radius:14px;padding:14px 10px;background:#f2c14e;color:#111;font-weight:900;font-size:1rem">📺 Watch Ad<br><small>50% Revive</small></button>
+   <div id="revCount" style="width:60px;height:60px;border-radius:50%;border:4px solid #ff4d6d;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;color:#ff4d6d;background:#0d1b14">10</div>
+  </div>
+  <button id="revSkip" style="border:0;background:transparent;color:#9fc2ae;font-size:.9rem;text-decoration:underline">No thanks, Game Over</button>
+ </div>
+ </div>
 <div id="over"><h2>Game Over</h2><p id="op"></p><button id="again">Play again</button><button id="home">Lobby</button></div>
 <div id="rot">📱↻<br>Phone ko landscape me<br>ghumao</div>
 <div id="set"><div class="pn"><h3>⚙️ Settings</h3><label>🎵 Music <input type="range" id="mv" min="0" max="100"></label><label>🔊 Sound effects <input type="range" id="sv" min="0" max="100"></label><button id="sx">Close</button></div></div>
@@ -236,19 +247,33 @@ function drawBottle(p,b){const u=p[2],bob=Math.sin(t*3+b.x)*.12*u;c.save();c.tra
   c.font=`${Math.max(8,.6*u)}px system-ui`;c.textAlign='center';c.fillStyle='#fff';c.fillText(BI[b.ty],0,.45*u);c.restore()}
 const mkFood=(x,z,pts)=>({x,z,pts:pts||50,ty:Math.floor(Math.random()*10),rot:Math.random()*6.28});
 function spawnFar(){let q;do{q=rp()}while(Math.hypot(q.x-me.x,q.z-me.z)<30);return q}
+const q=spawnFar();Object.assign(s,mk(s.n,SNAKES[Math.floor(Math.random()*SNAKES.length)],q.x,q.z,0));if(Math.random()<.25)big(s,40+Math.random()*60)}
+const wrap=x=>{x%=6.2832;return x>3.1416?x-6.2832:x<-3.1416?x+6.2832:x};
+let canRevive=true,hasMystery=false,revTmr=null,sLen=10,sScr=0;
 function newGame(){
+  clearInterval(revTmr);canRevive=true;
   snakes=[];foods=[];coins=[];bottles=[];runCoins=0;const d=SNAKES[S.sel];
   me=mk('You',d,0,0,1);me.a=0;snakes.push(me);
   const nm=AINAMES.slice().sort(()=>Math.random()-.5);
   for(let i=0;i<20;i++){const q=spawnFar(),sn=mk(nm[i],SNAKES[Math.floor(Math.random()*SNAKES.length)],q.x,q.z,0);if(i<5)big(sn,45+Math.random()*80);snakes.push(sn)}
   for(let i=0;i<900;i++){const q=rp();foods.push(mkFood(q.x,q.z))}
   for(let i=0;i<200;i++)coins.push(rp());for(let i=0;i<30;i++)bottles.push({...rp(),ty:BT[i%3]});
-  camA=0;ctrl=null;st='play';$('lobby').style.display='none';$('hud').style.display='block';$('over').style.display='none';
+  camA=0;ctrl=null;st='play';$('lobby').style.display='none';$('hud').style.display='block';$('over').style.display='none';$('revive').style.display='none';
+}
+function endGame(){
+  clearInterval(revTmr);$('revive').style.display='none';st='over';hasMystery=true;save();
+  $('op').textContent=`Score ${Math.floor(sScr)}  ·  Coins collected: ${runCoins}`;
+  $('over').style.display='flex';$('hud').style.display='none';
+}
+function reviveNow(){
+  clearInterval(revTmr);$('revive').style.display='none';canRevive=false;
+  const q=spawnFar(),d=SNAKES[S.sel],hL=Math.max(10,Math.floor(sLen*.5)),hS=Math.floor(sScr*.5);
+  Object.assign(me,mk('You',d,q.x,q.z,1));me.len=hL;me.score=hS;me.pw.shield=3.5;me.body=[];
+  for(let i=0;i<hL;i++)me.body.push({x:q.x-Math.cos(me.a)*i*.5,z:q.z-Math.sin(me.a)*i*.5});
+  ctrl=null;boostOn=false;st='play';$('hud').style.display='block';sfx('power');toast('🐍 50% Size & Score Revive!');
 }
 function die(s){s.alive=0;s.rs=3;if(s.p)sfx('die');else if(me&&me.alive&&Math.hypot(s.x-me.x,s.z-me.z)<40)sfx('kill');for(let i=0;i<s.body.length;i+=2)foods.push(mkFood(s.body[i].x+Math.random()-.5,s.body[i].z+Math.random()-.5,100+Math.floor(Math.random()*101)));
-  if(s.p){st='over';save();$('op').textContent=`Score ${Math.floor(s.score)}  ·  Coins collected: ${runCoins}`;$('over').style.display='flex';$('hud').style.display='none'}}
-function respawn(s){const q=spawnFar();Object.assign(s,mk(s.n,SNAKES[Math.floor(Math.random()*SNAKES.length)],q.x,q.z,0));if(Math.random()<.25)big(s,40+Math.random()*60)}
-const wrap=x=>{x%=6.2832;return x>3.1416?x-6.2832:x<-3.1416?x+6.2832:x};
+  if(s.p){sLen=s.len;sScr=s.score;boostOn=false;if(canRevive){st='revive';$('hud').style.display='none';$('revive').style.display='flex';let sc=10;$('revCount').textContent=sc;clearInterval(revTmr);revTmr=setInterval(()=>{if(st!=='revive')return;sc--;$('revCount').textContent=sc;if(sc<=0)endGame()},1000)}else endGame()}}
 const dang=(s,x,z)=>snakes.some(o=>o!==s&&o.alive&&o.body.some((q,i)=>i%2==0&&(q.x-x)**2+(q.z-z)**2<9));
 function ai(s,dt){
   s.tm-=dt;
@@ -369,31 +394,27 @@ $('sv').oninput=e=>{S.sv=e.target.value/100;setVol();save()};
 $('sv').onchange=()=>sfx('coin');
 addEventListener('pointerdown',ac);addEventListener('keydown',ac);
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
- const gemAdBtn = document.createElement('button');
-gemAdBtn.textContent = '🎥 Watch Ad +30 💎';
-
-gemAdBtn.style.cssText =
-  'position:absolute;top:58px;left:14px;z-index:30;' +
-  'padding:10px 16px;border:0;border-radius:12px;' +
-  'background:#f2c14e;color:#111;font-weight:800;';
-
+ const gemAdBtn=document.createElement('button');
+gemAdBtn.textContent='🎥 Watch Ad +10 💎';
+gemAdBtn.style.cssText='position:absolute;top:52px;left:14px;z-index:30;padding:8px 14px;border:0;border-radius:12px;background:#f2c14e;color:#111;font-weight:800;';
 $('lobby').appendChild(gemAdBtn);
 
-gemAdBtn.onclick = () => {
-  if (window.AndroidAds) {
-    AndroidAds.showRewardedAd();
-  } else {
-    toast('Ad available nahi hai');
-  }
-};
+const mysBtn=document.createElement('button');
+mysBtn.innerHTML='🎁 Mystery Box<br><small style="color:#ffe66d">10 - 50 💎 (Watch Ad)</small>';
+mysBtn.style.cssText='position:absolute;top:98px;left:14px;z-index:30;padding:8px 14px;border:2px solid #fff;border-radius:14px;background:linear-gradient(135deg,#ff4d6d,#9b5de5);color:#fff;font-weight:800;display:none;text-align:left;';
+$('lobby').appendChild(mysBtn);
 
-window.onNativeRewardEarned = (amount) => {
-  if (amount === 30) {
-    S.gems += 30;
-    save();
-    ui();
-    toast('30 Gems mil gaye! 💎');
-  }
+const oldHome=$('home').onclick;
+$('home').onclick=()=>{oldHome();mysBtn.style.display=hasMystery?'block':'none'};
+$('revSkip').onclick=()=>{sfx('click');endGame()};
+$('revAdBtn').onclick=()=>{if(window.AndroidAds&&AndroidAds.showAdWithType)AndroidAds.showAdWithType('revive');else reviveNow()};
+mysBtn.onclick=()=>{if(window.AndroidAds&&AndroidAds.showAdWithType)AndroidAds.showAdWithType('mystery');else window.onNativeAdReward('mystery')};
+gemAdBtn.onclick=()=>{if(window.AndroidAds&&AndroidAds.showAdWithType)AndroidAds.showAdWithType('lobby');else toast('Ad available nahi hai')};
+
+window.onNativeAdReward=(type)=>{
+  if(type==='revive')reviveNow();
+  else if(type==='mystery'){hasMystery=false;mysBtn.style.display='none';const p=[15,20,30],w=p[Math.floor(Math.random()*p.length)];S.gems+=w;save();ui();sfx('power');toast('🎁 Mystery Box se '+w+' Gems mile! 💎')}
+  else{S.gems+=10;save();ui();sfx('power');toast('10 Gems mil gaye! 💎')}
 };
 ui();
 </script></body></html>
