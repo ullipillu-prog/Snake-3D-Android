@@ -23,8 +23,8 @@ public class MainActivity extends Activity {
     private boolean adShowing = false;
     private boolean isLoadingAd = false;
 
-    // 15 minute ka time (milliseconds mein)
-    private static final long COOLDOWN_TIME_MS = 15 * 60 * 1000L;
+    // 2 minute ka cooldown time (milliseconds mein)
+    private static final long COOLDOWN_TIME_MS = 2 * 60 * 1000L;
 
     // Bade Bhai ki Asli Rewarded Ad Unit ID
     private static final String AD_UNIT_ID = "ca-app-pub-3240008814171091/1913424760";
@@ -90,20 +90,28 @@ public class MainActivity extends Activity {
     private class AdBridge {
         @JavascriptInterface
         public void showRewardedAd() {
-            runOnUiThread(() -> {
-                long remainingMs = getRemainingCooldownMs();
-                if (remainingMs > 0) {
-                    long totalSeconds = remainingMs / 1000;
-                    long minutes = totalSeconds / 60;
-                    long seconds = totalSeconds % 60;
-                    String timeLeft = String.format("%02d:%02d", minutes, seconds);
+            showAdWithType("lobby");
+        }
 
-                    Toast.makeText(
-                        MainActivity.this,
-                        "Agla Ad " + timeLeft + " minute baad milega!",
-                        Toast.LENGTH_LONG
-                    ).show();
-                    return;
+        @JavascriptInterface
+        public void showAdWithType(String type) {
+            runOnUiThread(() -> {
+                // Cooldown sirf 'lobby' button par lagega; 'revive' aur 'mystery' par turant ad chalega
+                if ("lobby".equals(type)) {
+                    long remainingMs = getRemainingCooldownMs();
+                    if (remainingMs > 0) {
+                        long totalSeconds = remainingMs / 1000;
+                        long minutes = totalSeconds / 60;
+                        long seconds = totalSeconds % 60;
+                        String timeLeft = String.format("%02d:%02d", minutes, seconds);
+
+                        Toast.makeText(
+                            MainActivity.this,
+                            "Agla Ad " + timeLeft + " minute baad milega!",
+                            Toast.LENGTH_LONG
+                        ).show();
+                        return;
+                    }
                 }
 
                 if (rewardedAd == null || adShowing) {
@@ -120,10 +128,12 @@ public class MainActivity extends Activity {
 
                 ad.show(MainActivity.this, rewardItem -> {
                     adShowing = false;
-                    saveAdWatchedTime();
+                    if ("lobby".equals(type)) {
+                        saveAdWatchedTime();
+                    }
 
                     webView.evaluateJavascript(
-                        "window.onNativeRewardEarned && window.onNativeRewardEarned(30);",
+                        "window.onNativeAdReward && window.onNativeAdReward('" + type + "');",
                         null
                     );
                     loadRewardedAd();
