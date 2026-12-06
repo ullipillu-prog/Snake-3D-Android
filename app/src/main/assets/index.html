@@ -247,7 +247,7 @@ function drawBottle(p,b){const u=p[2],bob=Math.sin(t*3+b.x)*.12*u;c.save();c.tra
   c.font=`${Math.max(8,.6*u)}px system-ui`;c.textAlign='center';c.fillStyle='#fff';c.fillText(BI[b.ty],0,.45*u);c.restore()}
 const mkFood=(x,z,pts)=>({x,z,pts:pts||50,ty:Math.floor(Math.random()*10),rot:Math.random()*6.28});
 function spawnFar(){let q;do{q=rp()}while(Math.hypot(q.x-me.x,q.z-me.z)<30);return q}
-let canRevive=true,hasMystery=false,revTmr=null,sLen=10,sScr=0;
+let canRevive=true,hasMystery=false,revTmr=null,sLen=10,sScr=0,matchCount=0;
 function newGame(){
   clearInterval(revTmr);canRevive=true;
   snakes=[];foods=[];coins=[];bottles=[];runCoins=0;const d=SNAKES[S.sel];
@@ -259,7 +259,10 @@ function newGame(){
   camA=0;ctrl=null;st='play';$('lobby').style.display='none';$('hud').style.display='block';$('over').style.display='none';$('revive').style.display='none';
 }
 function endGame(){
-  clearInterval(revTmr);$('revive').style.display='none';st='over';hasMystery=true;save();
+  clearInterval(revTmr);$('revive').style.display='none';st='over';
+  matchCount++;
+  if(matchCount>=5){hasMystery=true;matchCount=0;}
+  save();
   $('op').textContent=`Score ${Math.floor(sScr)}  ·  Coins collected: ${runCoins}`;
   $('over').style.display='flex';$('hud').style.display='none';
 }
