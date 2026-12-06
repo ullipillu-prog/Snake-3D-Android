@@ -406,9 +406,21 @@ $('lobby').appendChild(mysBtn);
 const oldHome=$('home').onclick;
 $('home').onclick=()=>{oldHome();mysBtn.style.display=hasMystery?'block':'none'};
 $('revSkip').onclick=()=>{sfx('click');endGame()};
-$('revAdBtn').onclick=()=>{if(window.AndroidAds&&AndroidAds.showAdWithType)AndroidAds.showAdWithType('revive');else reviveNow()};
-mysBtn.onclick=()=>{if(window.AndroidAds&&AndroidAds.showAdWithType)AndroidAds.showAdWithType('mystery');else window.onNativeAdReward('mystery')};
-gemAdBtn.onclick=()=>{if(window.AndroidAds&&AndroidAds.showAdWithType)AndroidAds.showAdWithType('lobby');else toast('Ad available nahi hai')};
+$('revAdBtn').onclick=()=>{
+  if(window.AndroidAds&&AndroidAds.showAdWithType)AndroidAds.showAdWithType('revive');
+  else if(window.AndroidAds&&AndroidAds.showRewardedAd)AndroidAds.showRewardedAd();
+  else reviveNow();
+};
+mysBtn.onclick=()=>{
+  if(window.AndroidAds&&AndroidAds.showAdWithType)AndroidAds.showAdWithType('mystery');
+  else if(window.AndroidAds&&AndroidAds.showRewardedAd)AndroidAds.showRewardedAd();
+  else window.onNativeAdReward('mystery');
+};
+gemAdBtn.onclick=()=>{
+  if(window.AndroidAds&&AndroidAds.showAdWithType)AndroidAds.showAdWithType('lobby');
+  else if(window.AndroidAds&&AndroidAds.showRewardedAd)AndroidAds.showRewardedAd();
+  else window.onNativeAdReward('lobby');
+};
 
 window.onNativeAdReward=(type)=>{
   if(type==='revive')reviveNow();
