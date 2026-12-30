@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace 'com.snake.game'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.snake3d.progame2026'
         minSdk 24
-        targetSdk 35
+        targetSdk 36
         versionCode 1
         versionName '1.0'
     }
