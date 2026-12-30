@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace 'com.snake.game'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.snake3d.progame2026'
