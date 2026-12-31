@@ -24,9 +24,9 @@ jobs:
         with:
           gradle-version: 8.9
 
-      - name: Generate Release Keystore
+      - name: Export Upload Certificate
         run: |
-          keytool -genkey -v -keystore app/snake-release-key.jks -alias snake_key -keyalg RSA -keysize 2048 -validity 10000 -storepass SnakeGame2026Pass -keypass SnakeGame2026Pass -dname "CN=Snake3D, OU=Game, O=SnakeStudio, L=Ludhiana, S=Punjab, C=IN"
+          keytool -export -rfc -keystore app/snake-release-key.jks -alias snake_key -storepass SnakeGame2026Pass -file app/upload_certificate.pem
 
       - name: Build Signed AAB
         run: gradle bundleRelease
@@ -37,4 +37,5 @@ jobs:
           name: Snake-3D-Final-PlayStore
           path: |
             app/build/outputs/bundle/release/app-release.aab
-            app/snake-release-key.jks
+            app/upload_certificate.pem
+
